@@ -16,9 +16,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from items import views
+from rest_framework.authtoken.views import obtain_auth_token
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('login/', obtain_auth_token, name = 'login'),
     path('item/', include('items.urls')),
     path('updates/', views.updates, name = 'updates')
 ]
