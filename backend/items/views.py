@@ -70,6 +70,7 @@ def single_item(request, product_id):
         return JsonResponse({'message': 'Tutorial was deleted successfully!'}, status=status.HTTP_204_NO_CONTENT)
     
    
+@api_view(['GET'])
 def updates(request):
     FinalJson = {"updates": []}
     with open('files/update.csv', 'r') as file:

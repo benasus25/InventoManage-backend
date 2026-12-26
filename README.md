@@ -42,4 +42,39 @@ python manage.py runserver
 | `DJANGO_DEBUG` | `True` for local development. Off when it isn't set. |
 | `DJANGO_ALLOWED_HOSTS` | Comma-separated host names. Defaults to `localhost,127.0.0.1`, so add your domain when you deploy. |
 
-The API has no login check of its own yet, so anyone who can reach the server can read, change and delete items. Add authentication before you put it online.
+## Signing in to the API
+
+Every API request needs a signed-in user. Without one, the server answers `401 Unauthorized`.
+
+There is no public sign-up. Create the first user from the `backend` folder, then add more at <http://localhost:8000/admin/>:
+
+```bash
+python manage.py createsuperuser
+```
+
+Post the username and password to `/login/` to get a token:
+
+```bash
+curl -X POST http://localhost:8000/login/ -d "username=YOUR_USERNAME" -d "password=YOUR_PASSWORD"
+```
+
+Send that token with every request:
+
+```bash
+curl http://localhost:8000/item/ -H "Authorization: Token YOUR_TOKEN"
+```
+
+A token works until someone deletes it in the admin, so treat it like a password, and use HTTPS when the server is online. Every signed-in user can read, change and delete all items.
+
+| Method and path | What it does |
+| --- | --- |
+| `POST /login/` | Get a token. The only request that needs no token. |
+| `GET /item/` | List items. Add `?product_id=` to search by product ID. |
+| `POST /item/` | Add an item |
+| `DELETE /item/` | Delete all items |
+| `GET /item/<product_id>/` | Get one item |
+| `PUT /item/<product_id>/` | Change an item |
+| `DELETE /item/<product_id>/` | Delete an item |
+| `GET /updates/` | List the changes to items, newest first |
+
+Run the tests with `python manage.py test`.
